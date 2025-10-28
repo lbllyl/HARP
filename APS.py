@@ -1,4 +1,51 @@
-def APS(local_learner, global_learner, u_domain_datasets, domain_num, budget):
+# this is the core code of APS module
+import numpy as np
+import cv2
+from sklearn.cluster import KMeans
+import similaritymeasures
+import math
+
+def calculate_frechet_distance(points1, points2):
+    # 计算 Fréchet 距离
+    return similaritymeasures.frechet_dist(points1, points2)
+
+def convert_distance_to_similarity(distance, patch_size , alpha=0.01):
+    # return math.exp(-alpha * distance)
+    similarity = 1.0 - distance / patch_size
+    if math.isinf(distance) or similarity < 0.0:
+        similarity = 0.0
+    return similarity
+
+def calculate_dice_score(binary_image1, binary_image2):
+    binary_image1 = (binary_image1 == 255).astype(int)
+    binary_image2 = (binary_image2 == 255).astype(int)
+    intersection = np.logical_and(binary_image1, binary_image2).sum()
+    total = binary_image1.sum() + binary_image2.sum()
+    if total == 0:
+        return 1.0
+    dice_score = 2. * intersection / total
+    return dice_score
+
+def edge_detect(image, max_points=1000, canny_low=100, canny_high=200):
+    edges = cv2.Canny(image, canny_low, canny_high)
+
+    if max_points is None:
+        return edges
+    
+    edge_points = np.argwhere(edges > 0)
+    if len(edge_points) > max_points:
+        step = max(1, len(edge_points) // max_points)
+        sampled_edges = np.zeros_like(edges)
+        sampled_points = edge_points[::step][:max_points]
+        sampled_edges[sampled_points[:, 0], sampled_points[:, 1]] = 255
+        return sampled_edges
+    
+    return edges
+
+def APS(local_learner, global_learner, u_domain_datasets, domain_num, budget, args):
+    # patch_size is 256 for fundus dataset and 384 for prostate dataset and 288 for MNMS dataset
+    patch_size = 256 if 'fundus' in args.dataset else (384 if 'prostate' in args.dataset else 288)
+    
     pseudo_label = [[] for _ in range(domain_num)]
     for i in range(domain_num):
         local_labels = []

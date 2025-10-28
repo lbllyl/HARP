@@ -1,4 +1,8 @@
 # this is the core code of CDH module
+import torch
+import numpy as np
+from numpy import linalg as LA
+from config import args
 
 def CDH(image1, image2):
     """ Perform SVD on each channel of two images, swap their V matrices, and return new image """
@@ -40,3 +44,4 @@ def CDH(image1, image2):
     new_image1 = new_image1.clamp(0, 255)
 
     return new_image1.to(torch.uint8)
+
