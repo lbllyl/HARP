@@ -9,7 +9,3 @@ This code implements image transformation functionality using Singular Value Dec
 ### 2. APS.py
 
 This code handles pseudo-label selection for semi-supervised learning. It generates pseudo-labels using two models, calculates confidence scores, filters low-confidence labels, and selects samples for annotation based on a specified budget.
-
-## Full Code Release
-
-The complete code will be uploaded next month.
